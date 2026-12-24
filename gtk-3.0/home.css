@@ -1,0 +1,10 @@
+button.ws-home {
+    background: #232a33;
+    border: 1px solid #364250;
+    border-radius: 10px;
+    box-shadow: none;
+    color: #e6edf7;
+}
+button.ws-home:hover { background: #293b52; border-color: #609de5; }
+button.ws-home:active { background: #234b79; }
+button.ws-home:focus { outline: 2px solid #78b9ff; outline-offset: -3px; }

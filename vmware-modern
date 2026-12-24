@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+theme="${XDG_DATA_HOME:-$HOME/.local/share}/themes/VMwareModern"
+if [ ! -r "$theme/modern.so" ]; then
+    echo "VMwareModern module missing. Run ./install.sh again." >&2
+    exit 1
+fi
+unset GDK_SCALE GDK_DPI_SCALE VMWARE_USE_SYSTEM_LIBS VMWARE_USE_SHIPPED_LIBS
+export GDK_BACKEND=x11 GTK_THEME=VMwareModern
+export GTK_MODULES="${GTK_MODULES:+$GTK_MODULES:}$theme/modern.so"
+exec vmware "$@"

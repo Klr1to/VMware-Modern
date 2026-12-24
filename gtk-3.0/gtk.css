@@ -1,0 +1,89 @@
+@import url("file:///usr/share/themes/adw-gtk3-dark/gtk-3.0/gtk.css");
+
+@define-color window_bg_color #20242a;
+@define-color window_fg_color #edf2f8;
+@define-color view_bg_color #191d23;
+@define-color view_fg_color #e5ebf3;
+@define-color headerbar_bg_color #242930;
+@define-color popover_bg_color #282e36;
+@define-color accent_bg_color #2168bd;
+@define-color accent_color #76b6ff;
+@define-color accent_fg_color #ffffff;
+@define-color borders #39424e;
+
+menubar, toolbar, .toolbar, notebook > header {
+    background: #232931;
+    color: #e5ebf3;
+    box-shadow: none;
+}
+toolbar button, .toolbar button {
+    min-width: 30px;
+    min-height: 30px;
+    padding: 3px;
+    border-radius: 6px;
+}
+toolbar button:hover, notebook > header tab:hover { background: #323c48; }
+toolbar button:checked { background: #2a405a; color: #abd1ff; }
+notebook > header tab { padding: 4px 12px; color: #bec9d7; }
+notebook > header tab:checked {
+    box-shadow: inset 0 -3px #68adff;
+    background: #2a3543;
+    color: #ffffff;
+}
+treeview.ws-library { -GtkTreeView-vertical-separator: 10; -GtkTreeView-horizontal-separator: 6; }
+treeview.ws-library:hover { background-color: #29323e; }
+treeview.ws-library:selected { background-color: #254872; color: #ffffff; }
+menuitem:hover { background-color: #305782; color: white; }
+menu, .menu, .context-menu {
+    margin: 15px;
+    padding: 12px;
+}
+button.ws-home image { color: #80baff; }
+menubar {
+    padding: 0 10px 0 4px;
+    background: #232931;
+    border-bottom: 1px solid #3b4653;
+}
+menubar > menuitem { padding-left: 10px; padding-right: 10px; }
+toolbar {
+    padding-left: 12px;
+    border-left: 1px solid #505d6b;
+    border-bottom: 1px solid #3b4653;
+    background: #1d232b;
+}
+toolbar separator { background: #495564; margin: 6px 10px; min-width: 1px; }
+toolbar button { margin: 0 2px; }
+paned.ws-main > separator, paned.ws-split > separator {
+    min-width: 11px;
+    background: linear-gradient(to right, transparent 44%, #536174 44%, #536174 56%, transparent 56%);
+}
+paned.ws-split > separator { min-width: 21px; }
+paned.ws-main > separator:hover, paned.ws-split > separator:hover {
+    background: linear-gradient(to right, transparent 40%, #71b3ff 40%, #71b3ff 60%, transparent 60%);
+}
+treeview.ws-settings header button { color: #b6c7da; background: #252e39; }
+treeview.ws-settings header button + button { border-left: 1px solid #475261; }
+button.ws-action { padding: 5px 7px; border: 1px solid transparent; }
+button.ws-action:hover { background: #283542; }
+.ws-mode { background: #252e39; border: 1px solid #435160; border-radius: 6px; margin: 0 2px; padding: 5px; box-shadow: none; }
+.ws-mode:checked { background: #24486e; border-color: #578cca; }
+.ws-mode:hover { background: #32465e; }
+treeview.ws-prefs { -GtkTreeView-vertical-separator: 16; -GtkTreeView-horizontal-separator: 8; }
+.ws-folder toolbar button.ws-vm-command,
+.ws-folder toolbar button.ws-vm-command:checked,
+.ws-folder toolbar button.ws-vm-command:disabled:checked,
+toolbar button.ws-vm-command:disabled:checked {
+    box-shadow: none;
+    border-color: transparent;
+    background: transparent;
+}
+paned#ws-preview > separator, paned.ws-split > separator:backdrop {
+    min-width: 13px;
+    background: linear-gradient(to right, #191d23 44%, #536174 44%, #536174 56%, #191d23 56%);
+    box-shadow: none;
+}
+paned#ws-preview > separator:hover {
+    background: linear-gradient(to right, #191d23 40%, #71b3ff 40%, #71b3ff 60%, #191d23 60%);
+}
+button.ws-start:not(:disabled) label { color: #70daa4; }
+button.ws-start:hover label { color: #96edbe; }
