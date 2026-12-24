@@ -3,7 +3,7 @@
 An unofficial dark GTK3 theme and UI module for VMware Workstation on Linux. It adds consistent icons, resizable panels and clearer controls on KDE Plasma with XWayland.
 
 [Инструкция на русском](#установка-на-linux)
-![[docs/MyComputer.png|VM summary with a movable divider and green Start action]]
+![VM summary with a movable divider and green Start action](docs/MyComputer.png)
 ## What changes
 
 - The toolbar, library, device list and preferences use matching outline icons. Start turns green when available on a VM tab. VM actions appear gray on My Computer.
