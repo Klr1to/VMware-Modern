@@ -469,9 +469,10 @@ static gboolean glyph(GtkWidget *w, cairo_t *c, gpointer data) {
     cairo_close_path(c);
     break;
   case 3:
-    cairo_arc(c, 12, 12, 8, -.25, 5.45);
-    line(c, 13, 6, 18, 6);
-    cairo_line_to(c, 18, 1);
+    cairo_arc(c, 12, 12, 8, 0, 3 * G_PI_2);
+    cairo_curve_to(c, 15, 4, 17, 5, 19, 7);
+    line(c, 14, 7, 19, 7);
+    cairo_line_to(c, 19, 2);
     break;
   case 4:
     cairo_arc(c, 10, 10, 8, 1.34, 6.45);
