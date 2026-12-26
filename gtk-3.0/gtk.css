@@ -87,3 +87,8 @@ paned#ws-preview > separator:hover {
 }
 button.ws-start:not(:disabled) label { color: #70daa4; }
 button.ws-start:hover label { color: #96edbe; }
+toolbar button.ws-pin:checked, toolbar button.ws-pin:checked:disabled {
+    background: #24486e;
+    box-shadow: inset 0 0 0 1px #578cca;
+}
+.ws-tabs { border-width: 0; border-radius: 0; box-shadow: none; }

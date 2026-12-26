@@ -24,7 +24,7 @@ FILES = {
     "vmware-modern.desktop": DATA / "applications/vmware-modern.desktop",
 }
 MANIFEST = STATE / "installation.json"
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 
 
 def check():

@@ -326,6 +326,85 @@ static void apply_device(GtkCellArea *area, GtkTreeModel *model,
   g_free(name);
 }
 
+typedef enum { WM_NONE, WM_PIN, WM_MINIMIZE, WM_RESTORE, WM_CLOSE } WindowIcon;
+
+static WindowIcon window_icon(GtkImage *image) {
+  if (gtk_image_get_storage_type(image) != GTK_IMAGE_STOCK)
+    return WM_NONE;
+  g_autofree char *stock = NULL;
+  g_object_get(image, "stock", &stock, NULL);
+  if (!g_strcmp0(stock, "vmui-wm-pin"))
+    return WM_PIN;
+  if (!g_strcmp0(stock, "vmui-wm-iconify"))
+    return WM_MINIMIZE;
+  if (!g_strcmp0(stock, "vmui-wm-restore"))
+    return WM_RESTORE;
+  if (!g_strcmp0(stock, "vmui-wm-close"))
+    return WM_CLOSE;
+  return WM_NONE;
+}
+
+static gboolean draw_window_icon(GtkWidget *w, cairo_t *cr, gpointer data) {
+  WindowIcon icon = window_icon(GTK_IMAGE(w));
+  GtkWidget *button = gtk_widget_get_ancestor(w, GTK_TYPE_BUTTON);
+  if (icon == WM_NONE || !button)
+    return FALSE;
+  GtkStateFlags state = gtk_widget_get_state_flags(button);
+  gboolean pinned = icon == WM_PIN && (state & GTK_STATE_FLAG_CHECKED);
+  cairo_save(cr);
+  cairo_translate(cr, (gtk_widget_get_allocated_width(w) - 24) / 2,
+                  (gtk_widget_get_allocated_height(w) - 24) / 2);
+  cairo_set_line_width(cr, 2);
+  cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+  cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+  if (pinned)
+    cairo_set_source_rgb(cr, .52, .76, 1);
+  else if (!gtk_widget_is_sensitive(w))
+    cairo_set_source_rgb(cr, .46, .51, .57);
+  else if (icon == WM_CLOSE && (state & GTK_STATE_FLAG_PRELIGHT))
+    cairo_set_source_rgb(cr, 1, .49, .49);
+  else if (state & GTK_STATE_FLAG_PRELIGHT)
+    cairo_set_source_rgb(cr, .52, .76, 1);
+  else
+    cairo_set_source_rgb(cr, .79, .84, .9);
+
+  switch (icon) {
+  case WM_PIN:
+    if (!pinned) {
+      cairo_translate(cr, 12, 12);
+      cairo_rotate(cr, G_PI_4);
+      cairo_translate(cr, -12, -12);
+    }
+    line(cr, 7, 4, 17, 4);
+    line(cr, 9, 4, 9, 10);
+    cairo_line_to(cr, 5, 14);
+    cairo_line_to(cr, 19, 14);
+    cairo_line_to(cr, 15, 10);
+    cairo_line_to(cr, 15, 4);
+    line(cr, 12, 14, 12, 21);
+    break;
+  case WM_MINIMIZE:
+    line(cr, 5, 16, 19, 16);
+    break;
+  case WM_RESTORE:
+    cairo_rectangle(cr, 4, 8, 12, 12);
+    line(cr, 8, 8, 8, 4);
+    cairo_line_to(cr, 20, 4);
+    cairo_line_to(cr, 20, 16);
+    cairo_line_to(cr, 16, 16);
+    break;
+  case WM_CLOSE:
+    line(cr, 6, 6, 18, 18);
+    line(cr, 18, 6, 6, 18);
+    break;
+  case WM_NONE:
+    break;
+  }
+  cairo_stroke(cr);
+  cairo_restore(cr);
+  return TRUE;
+}
+
 static gboolean glyph(GtkWidget *w, cairo_t *c, gpointer data) {
   if (gtk_image_get_storage_type(GTK_IMAGE(w)) != GTK_IMAGE_ICON_NAME)
     return FALSE;
@@ -693,6 +772,13 @@ static gboolean vm_split(gpointer data) {
 static gboolean mapped(GSignalInvocationHint *hint, guint n, const GValue *args,
                        gpointer data) {
   GtkWidget *w = g_value_get_object(args);
+  if (g_str_has_suffix(G_OBJECT_TYPE_NAME(w), "_ui_TabManager")) {
+    GtkWidget *frame = gtk_widget_get_parent(w);
+    if (frame && !g_strcmp0(G_OBJECT_TYPE_NAME(frame), "gtkmm__GtkAlignment"))
+      g_object_set(frame, "left-padding", 0u, "right-padding", 0u,
+                   "bottom-padding", 0u, NULL);
+    gtk_style_context_add_class(gtk_widget_get_style_context(w), "ws-tabs");
+  }
   if (g_str_has_suffix(G_OBJECT_TYPE_NAME(w), "_ui_FolderTab") ||
       g_str_has_suffix(G_OBJECT_TYPE_NAME(w), "_ui_VMTab") ||
       (GTK_IS_BOX(w) && gtk_widget_get_parent(w) &&
@@ -709,7 +795,16 @@ static gboolean mapped(GSignalInvocationHint *hint, guint n, const GValue *args,
   if (GTK_IS_IMAGE(w)) {
     GtkImage *image = GTK_IMAGE(w);
     GtkImageType type = gtk_image_get_storage_type(image);
-    if (type == GTK_IMAGE_ICON_NAME) {
+    if (type == GTK_IMAGE_STOCK && gtk_widget_get_ancestor(w, GTK_TYPE_TOOLBAR) &&
+        window_icon(image) != WM_NONE &&
+        !g_object_get_data(G_OBJECT(w), "ws-window-icon")) {
+      g_object_set_data(G_OBJECT(w), "ws-window-icon", GINT_TO_POINTER(1));
+      GtkWidget *button = gtk_widget_get_ancestor(w, GTK_TYPE_BUTTON);
+      if (button && window_icon(image) == WM_PIN)
+        gtk_style_context_add_class(gtk_widget_get_style_context(button), "ws-pin");
+      gtk_widget_set_size_request(w, 24, 24);
+      g_signal_connect(w, "draw", G_CALLBACK(draw_window_icon), NULL);
+    } else if (type == GTK_IMAGE_ICON_NAME) {
       const char *name;
       GtkIconSize size;
       gtk_image_get_icon_name(image, &name, &size);
